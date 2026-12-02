@@ -1,0 +1,109 @@
+{% extends "components/base.html" %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Collection</p>
+    <h1>Catalogue</h1>
+  </div>
+  {% if canPublish %}<a class="button primary" href="{{ url_for('films.newFilm') }}">+ Ajouter un film</a>{% endif %}
+</div>
+
+<form class="filter-card" method="get" action="{{ url_for('films.getFilms') }}">
+  <label>Titre
+    <input type="search" name="title" value="{{ filters.title or '' }}">
+  </label>
+  <label>Genre
+    <select name="genre">
+      <option value="">Tous</option>
+      {% for genre in genres %}
+        <option value="{{ genre.idGenre }}" {% if filters.genre|string == genre.idGenre|string %}selected{% endif %}>{{ genre.nameGenre }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Type de support
+    <select name="supportType">
+      <option value="">Tous</option>
+      {% for supportType in supportTypes %}
+        <option value="{{ supportType.idSupportType }}" {% if filters.supportType|string == supportType.idSupportType|string %}selected{% endif %}>{{ supportType.name }} ({{ supportType.mode }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <fieldset class="entity-selector" data-entity-selector data-selection-mode="single" data-input-name="language" data-search-url="{{ url_for('languages.searchLanguages') }}" data-min-query-length="1">
+    <legend>Langue</legend>
+    <label>Rechercher une langue
+      <input type="search" data-entity-search placeholder="Nom ou partie du nom (ex. French)" autocomplete="off">
+    </label>
+    <ul class="selected-entities" data-selected-items aria-live="polite"></ul>
+    <div class="entity-results" data-search-results role="listbox" aria-label="Résultats des langues"></div>
+    <div data-selected-inputs>
+      {% if selectedLanguage %}
+        <input type="hidden" name="language" value="{{ selectedLanguage.idLanguage }}" data-selected-input data-label="{{ selectedLanguage.name }} ({{ selectedLanguage.code }})">
+      {% endif %}
+    </div>
+  </fieldset>
+  <fieldset class="entity-selector" data-entity-selector data-selection-mode="single" data-input-name="actor" data-search-url="{{ url_for('actors.searchActors') }}" data-min-query-length="2">
+    <legend>Acteur</legend>
+    <label>Rechercher
+      <input type="search" data-entity-search placeholder="Nom ou prénom" autocomplete="off">
+    </label>
+    <ul class="selected-entities" data-selected-items aria-live="polite"></ul>
+    <div class="entity-results" data-search-results role="listbox" aria-label="Résultats des acteurs"></div>
+    <div data-selected-inputs>
+      {% if selectedActor %}
+        <input type="hidden" name="actor" value="{{ selectedActor.idActor }}" data-selected-input data-label="{{ selectedActor.firstName }} {{ selectedActor.lastName }}">
+      {% endif %}
+    </div>
+  </fieldset>
+  <fieldset class="entity-selector" data-entity-selector data-selection-mode="single" data-input-name="director" data-search-url="{{ url_for('directors.searchDirectors') }}" data-min-query-length="2">
+    <legend>Réalisateur</legend>
+    <label>Rechercher
+      <input type="search" data-entity-search placeholder="Nom ou prénom" autocomplete="off">
+    </label>
+    <ul class="selected-entities" data-selected-items aria-live="polite"></ul>
+    <div class="entity-results" data-search-results role="listbox" aria-label="Résultats des réalisateurs"></div>
+    <div data-selected-inputs>
+      {% if selectedDirector %}
+        <input type="hidden" name="director" value="{{ selectedDirector.idDirector }}" data-selected-input data-label="{{ selectedDirector.firstName }} {{ selectedDirector.lastName }}">
+      {% endif %}
+    </div>
+  </fieldset>
+  <button class="button primary filter-submit" type="submit">Rechercher</button>
+</form>
+
+<script src="{{ url_for('static', filename='film-form.js') }}" defer></script>
+
+<section class="film-grid" aria-label="Catalogue">
+{% for film in films %}
+  <article class="film-card">
+    <a class="film-poster" href="{{ url_for('films.getFilm', idFilm=film.idFilm) }}" aria-label="Voir {{ film.title }}">
+      {% if film.posterUrl %}
+        <img src="{{ film.posterUrl }}" alt="Affiche de {{ film.title }}" loading="lazy" decoding="async">
+      {% else %}
+        <span class="poster-placeholder">Affiche indisponible</span>
+      {% endif %}
+    </a>
+    <div class="film-card-content">
+      <h2><a href="{{ url_for('films.getFilm', idFilm=film.idFilm) }}">{{ film.title }}</a></h2>
+      <p class="film-director">
+        {% if film.director %}
+          {{ film.director.firstName }} {{ film.director.lastName }}
+        {% else %}
+          Réalisateur non renseigné
+        {% endif %}
+      </p>
+      <p class="film-meta">
+        <time datetime="{{ film.releaseDate.isoformat() }}">{{ film.releaseDate.strftime("%d/%m/%Y") }}</time>
+        <span>{% if film.duration %}{{ film.duration }} min{% else %}Durée inconnue{% endif %}</span>
+      </p>
+      <div class="film-card-actions">
+        <a href="{{ url_for('films.getFilm', idFilm=film.idFilm) }}">Détails</a>
+        {% if canPublish %}<a href="{{ url_for('films.editFilm', idFilm=film.idFilm) }}">Modifier</a>{% endif %}
+      </div>
+    </div>
+  </article>
+{% else %}
+  <p class="film-empty">Aucun résultat dans le catalogue.</p>
+{% endfor %}
+</section>
+{% endblock %}

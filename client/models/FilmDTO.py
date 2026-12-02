@@ -20,6 +20,8 @@ from .LanguageDTO import LanguageDTO
 
 @dataclass
 class FilmDTO(BaseDTO):
+    """Classe qui représente les données d'un film."""
+
     idFilm: str
     title: str
     synopsis: str
@@ -31,7 +33,7 @@ class FilmDTO(BaseDTO):
     # Associations du diagramme
     director: Optional[DirectorDTO] = None            # 1
     classification: Optional[ClassificationDTO] = None  # 1
-    support: Optional[SupportDTO] = None              # 1
+    supports: List[SupportDTO] = field(default_factory=list)
     nativeLanguage: Optional[LanguageDTO] = None       # 1
     languages: List[LanguageDTO] = field(default_factory=list)  # *
     genre: List[GenreDTO] = field(default_factory=list)        # *
@@ -39,6 +41,14 @@ class FilmDTO(BaseDTO):
 
     @classmethod
     def fromDict(cls, data: Dict[str, Any]) -> "FilmDTO":
+        """
+        Méthode qui construit un film à partir d'un dictionnaire.
+
+        :param data: Données du film.
+        :return: Film correspondant.
+        :raises KeyError: Si une donnée obligatoire est absente.
+        :raises ValueError: Si une date ne respecte pas le format ISO.
+        """
         def _date(value: Any) -> date:
             return value if isinstance(value, date) else date.fromisoformat(value)
 
@@ -55,7 +65,7 @@ class FilmDTO(BaseDTO):
             addedDate=_date(data["addedDate"]),
             director=_one("director", DirectorDTO),
             classification=_one("classification", ClassificationDTO),
-            support=_one("support", SupportDTO),
+            supports=[SupportDTO.fromDict(x) for x in data.get("supports", [])],
             nativeLanguage=_one("nativeLanguage", LanguageDTO),
             languages=[LanguageDTO.fromDict(x) for x in data.get("languages", [])],
             genre=[GenreDTO.fromDict(x) for x in data.get("genre", [])],

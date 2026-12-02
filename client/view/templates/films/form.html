@@ -1,0 +1,179 @@
+{% extends "components/base.html" %}
+{% block title %}{{ 'Modifier une fiche du catalogue' if isEdit else 'Ajouter au catalogue' }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">{{ 'Modification' if isEdit else 'Nouvelle création' }}</p>
+    <h1>{{ 'Modifier une fiche du catalogue' if isEdit else 'Ajouter au catalogue' }}</h1>
+  </div>
+</div>
+<form class="form-card" method="post">
+  <p><label>Titre <input name="title" value="{{ film.title|default('') }}" required></label></p>
+  <p><label>Synopsis <textarea name="synopsis">{{ film.synopsis|default('') }}</textarea></label></p>
+  <p><label>Date de sortie <input type="date" name="releaseDate" value="{{ film.releaseDate|default('') }}" required></label></p>
+  <p><label>Durée (minutes) <input type="number" min="1" name="duration" value="{{ film.duration|default('') }}" required></label></p>
+  <p><label>URL de l'affiche <input name="posterUrl" value="{{ film.posterUrl|default('') }}"></label></p>
+
+  {% set selectedDirector = film.director.idDirector if film and film.director else '' %}
+  {% set selectedDirectorLabel = '' %}
+  {% if film and film.director %}
+    {% if film.director.displayName is defined %}
+      {% set selectedDirectorLabel = film.director.displayName %}
+    {% else %}
+      {% set selectedDirectorLabel = (film.director.firstName ~ ' ' ~ film.director.lastName)|trim %}
+    {% endif %}
+  {% endif %}
+  <fieldset class="entity-selector" data-entity-selector data-selection-mode="single" data-input-name="idDirector" data-search-url="{{ url_for('directors.searchDirectors') }}" data-min-query-length="2">
+    <legend>Réalisateur</legend>
+    <label>Rechercher un réalisateur
+      <input type="search" data-entity-search placeholder="Nom ou prénom" autocomplete="off">
+    </label>
+    <ul class="selected-entities" data-selected-items aria-live="polite"></ul>
+    <div class="entity-results" data-search-results role="listbox" aria-label="Résultats des réalisateurs"></div>
+    <div data-selected-inputs data-label-input-name="idDirectorLabels">
+      {% if selectedDirector %}
+        <input type="hidden" name="idDirector" value="{{ selectedDirector }}" data-selected-input data-label="{{ selectedDirectorLabel }}">
+        <input type="hidden" name="idDirectorLabels" value="{{ selectedDirectorLabel }}" data-selected-label-input>
+      {% endif %}
+    </div>
+  </fieldset>
+
+  <p><label>Classification
+    <select name="idClassification">
+      <option value="">Aucune</option>
+      {% set selectedClassification = film.classification.idClassification if film and film.classification else '' %}
+      {% for classification in classifications %}
+        <option value="{{ classification.idClassification }}" {% if selectedClassification|string == classification.idClassification|string %}selected{% endif %}>{{ classification.minAge }}+</option>
+      {% endfor %}
+    </select>
+  </label></p>
+
+  {% set selectedNative = film.nativeLanguage.idLanguage if film and film.nativeLanguage else '' %}
+  {% set selectedNativeLabel = '' %}
+  {% if film and film.nativeLanguage %}
+    {% if film.nativeLanguage.displayName is defined %}
+      {% set selectedNativeLabel = film.nativeLanguage.displayName %}
+    {% else %}
+      {% set selectedNativeLabel = film.nativeLanguage.name ~ ' (' ~ film.nativeLanguage.code ~ ')' %}
+    {% endif %}
+  {% endif %}
+  <fieldset class="entity-selector" data-entity-selector data-selection-mode="single" data-input-name="idNativeLanguage" data-search-url="{{ url_for('languages.searchLanguages') }}" data-min-query-length="1">
+    <legend>Langue d'origine</legend>
+    <label>Rechercher une langue
+      <input type="search" data-entity-search placeholder="Nom ou partie du nom (ex. French)" autocomplete="off">
+    </label>
+    <ul class="selected-entities" data-selected-items aria-live="polite"></ul>
+    <div class="entity-results" data-search-results role="listbox" aria-label="Résultats des langues d'origine"></div>
+    <div data-selected-inputs data-label-input-name="idNativeLanguageLabels">
+      {% if selectedNative %}
+        <input type="hidden" name="idNativeLanguage" value="{{ selectedNative }}" data-selected-input data-label="{{ selectedNativeLabel }}">
+        <input type="hidden" name="idNativeLanguageLabels" value="{{ selectedNativeLabel }}" data-selected-label-input>
+      {% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset class="entity-selector" data-entity-selector data-selection-mode="multiple" data-input-name="idLanguages" data-search-url="{{ url_for('languages.searchLanguages') }}" data-min-query-length="1">
+    <legend>Langues disponibles</legend>
+    <label>Rechercher une langue
+      <input type="search" data-entity-search placeholder="Nom ou partie du nom (ex. French)" autocomplete="off">
+    </label>
+    <ul class="selected-entities" data-selected-items aria-live="polite"></ul>
+    <div class="entity-results" data-search-results role="listbox" aria-label="Résultats des langues disponibles"></div>
+    <div data-selected-inputs data-label-input-name="idLanguagesLabels">
+      {% for language in film.languages|default([], true) %}
+        {% if language.displayName is defined %}
+          {% set selectedLanguageLabel = language.displayName %}
+        {% else %}
+          {% set selectedLanguageLabel = language.name ~ ' (' ~ language.code ~ ')' %}
+        {% endif %}
+        <input type="hidden" name="idLanguages" value="{{ language.idLanguage }}" data-selected-input data-label="{{ selectedLanguageLabel }}">
+        <input type="hidden" name="idLanguagesLabels" value="{{ selectedLanguageLabel }}" data-selected-label-input>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Genres</legend>
+    {% set selectedGenres = film.genre|map(attribute='idGenre')|map('string')|list if film else [] %}
+    {% for genre in genres %}
+      <label><input type="checkbox" name="idGenres" value="{{ genre.idGenre }}" {% if genre.idGenre|string in selectedGenres %}checked{% endif %}> {{ genre.nameGenre }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset class="entity-selector" data-entity-selector data-selection-mode="multiple" data-input-name="idActors" data-search-url="{{ url_for('actors.searchActors') }}" data-min-query-length="2">
+    <legend>Acteurs</legend>
+    <label>Rechercher un acteur
+      <input type="search" data-entity-search placeholder="Nom ou prénom" autocomplete="off">
+    </label>
+    <ul class="selected-entities" data-selected-items aria-live="polite"></ul>
+    <div class="entity-results" data-search-results role="listbox" aria-label="Résultats des acteurs"></div>
+    <div data-selected-inputs data-label-input-name="idActorsLabels">
+      {% for actor in film.actors|default([], true) %}
+        {% if actor.displayName is defined %}
+          {% set selectedActorLabel = actor.displayName %}
+        {% else %}
+          {% set selectedActorLabel = (actor.firstName ~ ' ' ~ actor.lastName)|trim %}
+        {% endif %}
+        <input type="hidden" name="idActors" value="{{ actor.idActor }}" data-selected-input data-label="{{ selectedActorLabel }}">
+        <input type="hidden" name="idActorsLabels" value="{{ selectedActorLabel }}" data-selected-label-input>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="support-fieldset">
+    <legend>Supports</legend>
+    <input type="hidden" name="supportsSubmitted" value="1">
+    <div id="support-rows">
+      {% for support in film.supports|default([], true) %}
+        <div class="support-row" data-support-row>
+          <input type="hidden" name="supportIds" value="{{ support.idSupport|default('', true) }}">
+          <label>Type de support
+            <select name="supportTypeIds" required data-support-type>
+              <option value="">Choisir un type</option>
+              {% for supportType in supportTypes %}
+                <option value="{{ supportType.idSupportType }}" data-mode="{{ supportType.mode }}" {% if support.idSupportType|string == supportType.idSupportType|string %}selected{% endif %}>{{ supportType.name }} ({{ supportType.mode }})</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label data-physical-field hidden>Localisation
+            <input name="supportLocations" value="{{ support.location|default('', true) }}" placeholder="Ex. étagère A3">
+          </label>
+          <label data-digital-field hidden>URL de streaming
+            <input type="url" name="supportUrls" value="{{ support.url|default('', true) }}" placeholder="https://…">
+          </label>
+          <button class="button ghost" type="button" data-remove-support>Supprimer ce support</button>
+        </div>
+      {% endfor %}
+    </div>
+    <button class="button ghost" type="button" id="add-support">Ajouter un support</button>
+  </fieldset>
+
+  <div class="form-actions">
+    <button class="button primary" type="submit">{{ 'Modifier' if isEdit else 'Ajouter' }}</button>
+    <a class="button ghost" href="{{ url_for('films.getFilms') }}">Annuler</a>
+  </div>
+</form>
+
+<template id="support-row-template">
+  <div class="support-row" data-support-row>
+    <input type="hidden" name="supportIds" value="">
+    <label>Type de support
+      <select name="supportTypeIds" required data-support-type>
+        <option value="">Choisir un type</option>
+        {% for supportType in supportTypes %}
+          <option value="{{ supportType.idSupportType }}" data-mode="{{ supportType.mode }}">{{ supportType.name }} ({{ supportType.mode }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label data-physical-field hidden>Localisation
+      <input name="supportLocations" placeholder="Ex. étagère A3">
+    </label>
+    <label data-digital-field hidden>URL de streaming
+      <input type="url" name="supportUrls" placeholder="https://…">
+    </label>
+    <button class="button ghost" type="button" data-remove-support>Supprimer ce support</button>
+  </div>
+</template>
+
+<script src="{{ url_for('static', filename='film-form.js') }}" defer></script>
+{% endblock %}

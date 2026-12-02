@@ -1,0 +1,12 @@
+<header class="site-header">
+  <nav class="navbar" aria-label="Navigation principale">
+    <div class="account-links">
+      {% if currentUser %}
+        <a href="{{ url_for('account.profile') }}">Mon compte ({{ currentUser.login }})</a>
+        <form method="post" action="{{ url_for('account.logout') }}">
+          <button type="submit">Déconnexion</button>
+        </form>
+      {% endif %}
+    </div>
+  </nav>
+</header>
