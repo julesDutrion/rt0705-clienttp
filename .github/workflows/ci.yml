@@ -59,7 +59,9 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: ghcr.io/julesdutrion/rt0705-clienttp:${{ github.sha }}
+          tags: |
+            ghcr.io/julesdutrion/rt0705-clienttp:${{ github.sha }}
+            ghcr.io/julesdutrion/rt0705-clienttp:latest
 
   deploy:
     needs: build-and-push
