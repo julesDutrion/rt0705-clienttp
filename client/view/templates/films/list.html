@@ -2,8 +2,7 @@
 {% block title %}Catalogue{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div>
-    <p class="eyebrow">Collection</p>
+  <div>    
     <h1>Catalogue</h1>
   </div>
   {% if canPublish %}<a class="button primary" href="{{ url_for('films.newFilm') }}">+ Ajouter un film</a>{% endif %}
