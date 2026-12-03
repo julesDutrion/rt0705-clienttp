@@ -297,3 +297,6 @@ data/db/
 # =========================
 *.pem
 *.key
+
+# Certificat local mkcert
+rootCA.crt
