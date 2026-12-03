@@ -1,7 +1,15 @@
-
 FROM python:3.12-slim
 
 WORKDIR /client
+
+# Installation des certificats système
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ajout du certificat racine mkcert
+COPY rootCA.crt /usr/local/share/ca-certificates/mkcert-rootCA.crt
+RUN update-ca-certificates
 
 # Installation des dépendances
 COPY client/requirements.txt .
