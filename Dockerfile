@@ -1,3 +1,4 @@
+
 FROM python:3.12-slim
 
 WORKDIR /client
@@ -11,7 +12,10 @@ RUN apt-get update \
 COPY rootCA.crt /usr/local/share/ca-certificates/mkcert-rootCA.crt
 RUN update-ca-certificates
 
-# Installation des dépendances
+# Utilisation du magasin de certificats système par Python Requests
+ENV REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+
+# Installation des dépendances Python
 COPY client/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
