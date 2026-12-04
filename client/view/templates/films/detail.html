@@ -41,7 +41,7 @@
 </dl>
 
 {% if film.actors %}
-<h2>Distribution</h2>
+<h2>Acteurs</h2>
 <ul>
   {% for actor in film.actors %}
     <li><a href="{{ url_for('films.getFilms', actor=actor.idActor) }}">{{ actor.firstName }} {{ actor.lastName }}</a></li>

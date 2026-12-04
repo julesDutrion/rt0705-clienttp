@@ -176,11 +176,18 @@ class FilmService:
 
     def deleteFilm(self, idFilm: str) -> None:
         """
-        Méthode qui supprime un film.
+        Méthode qui supprime les supports associés puis le film.
 
         :param idFilm: Identifiant du film.
         :raises ClientError: Si l'appel API échoue.
         """
+        supports = self._supportService.getSupportsByFilmId(idFilm)
+        for support in supports:
+            if support.idSupport is None:
+                raise ApiError(
+                    f"L'API n'a pas renvoyé l'identifiant d'un support du film {idFilm}."
+                )
+            self._supportService.deleteSupport(support.idSupport)
         self._apiClient.delete(f"/films/{quote(idFilm, safe='')}")
 
     # ------------------------------------------------------------------ #
